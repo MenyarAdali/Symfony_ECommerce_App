@@ -1,0 +1,223 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Récapitulatif de commande{% endblock %}
+
+{% block body %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+        padding: 40px 0;
+    }
+    
+    .recap-container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        padding: 40px;
+    }
+    
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 30px;
+        text-align: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .table {
+        margin-bottom: 30px;
+    }
+    
+    .table thead {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .table thead th {
+        border: none;
+        padding: 15px;
+        font-weight: 600;
+    }
+    
+    .table tbody tr {
+        transition: background 0.3s ease;
+    }
+    
+    .table tbody tr:hover {
+        background-color: #f7fafc;
+    }
+    
+    .book-img {
+        width: 60px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .total-section {
+        background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+    }
+    
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        font-size: 1.1rem;
+    }
+    
+    .total-final {
+        border-top: 3px solid #667eea;
+        padding-top: 20px;
+        margin-top: 20px;
+    }
+    
+    .total-final .total-row {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #2d3748;
+    }
+    
+    .btn-validate {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        padding: 15px 40px;
+        font-size: 1.2rem;
+        font-weight: 600;
+        border-radius: 12px;
+        width: 100%;
+        transition: all 0.3s ease;
+        color: white;
+    }
+    
+    .btn-validate:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    }
+    
+    .btn-back {
+        background: white;
+        border: 2px solid #667eea;
+        color: #667eea;
+        padding: 12px 30px;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-back:hover {
+        background: #667eea;
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+    }
+    
+    .action-buttons .btn {
+        flex: 1;
+    }
+</style>
+
+<div class="recap-container">
+    <h1 class="page-title">📋 Récapitulatif de votre commande</h1>
+    
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+    
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Livre</th>
+                    <th>Prix unitaire</th>
+                    <th>Quantité</th>
+                    <th>Sous-total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in panierDetails %}
+                    <tr>
+                        <td>
+                            {% if item.livre.imageName %}
+                                <img src="{{ asset('img/' ~ item.livre.imageName) }}" 
+                                     alt="{{ item.livre.titre }}" 
+                                     class="book-img">
+                            {% else %}
+                                <img src="https://via.placeholder.com/60x80?text=Livre" 
+                                     alt="Pas d'image" 
+                                     class="book-img">
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong>{{ item.livre.titre }}</strong><br>
+                            <small class="text-muted">
+                                {% for auteur in item.livre.auteurs %}
+                                    {{ auteur.prenom }} {{ auteur.nom }}{% if not loop.last %}, {% endif %}
+                                {% endfor %}
+                            </small>
+                        </td>
+                        <td>{{ item.livre.prix|number_format(2, ',', ' ') }} €</td>
+                        <td><span class="badge bg-secondary">{{ item.quantite }}</span></td>
+                        <td><strong>{{ item.sousTotal|number_format(2, ',', ' ') }} €</strong></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="total-section">
+        <div class="total-row">
+            <span>Sous-total</span>
+            <span>{{ montantTotal|number_format(2, ',', ' ') }} €</span>
+        </div>
+        <div class="total-row">
+            <span>Frais de livraison</span>
+            <span class="text-success">Gratuit</span>
+        </div>
+        <div class="total-final">
+            <div class="total-row">
+                <span>Total</span>
+                <span>{{ montantTotal|number_format(2, ',', ' ') }} €</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="action-buttons">
+        <a href="{{ path('app_panier') }}" class="btn btn-back">
+            ← Retour au panier
+        </a>
+        
+        <form method="POST" action="{{ path('app_commande_valider') }}" style="flex: 1;">
+            <button type="submit" class="btn btn-validate">
+                ✓ Valider la commande
+            </button>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}
